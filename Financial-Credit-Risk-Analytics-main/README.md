@@ -198,10 +198,9 @@ This project is licensed under the MIT License — see [LICENSE](./LICENSE).
 
 ## 📞 Support & Contact
 
-- Email: anumodit740@email.com
-- LinkedIn: [Anushka Modit](https://linkedin.com/in/anumodit740)
-- GitHub: [@anumodit740](https://github.com/anumodit740)
-- Portfolio: https://your-portfolio.com
+- Email: sachinu037@email.com
+- LinkedIn: [Sachin Upadhyay](https://www.linkedin.com/in/sachinu25/)
+- GitHub: [@sachinu](https://github.com/sachinu25)
 
 ---
 

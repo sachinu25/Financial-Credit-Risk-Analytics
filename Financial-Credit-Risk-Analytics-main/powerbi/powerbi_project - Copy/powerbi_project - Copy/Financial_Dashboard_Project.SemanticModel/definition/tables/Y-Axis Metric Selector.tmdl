@@ -1,0 +1,172 @@
+table 'Y-Axis Metric Selector'
+	lineageTag: 4cad1eba-fb4c-46c8-9cf2-8e05a864c8f4
+
+	measure 'Dynamic Chart Title' =
+			
+			"Portfolio Health Trend - " & MAX('Y-Axis Metric Selector'[Y-Axis Metric Selector])
+		lineageTag: 85573901-adbd-4e4e-b34d-e104f3472b5b
+
+	measure 'Avg Annual Income' = AVERAGE('fact_customer_credit'[Annual_Income])
+		lineageTag: 63865324-6a65-4d29-8a7d-2203e52f2214
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Loan_Amount = SUM(fact_customer_credit[Outstanding_Debt])
+		lineageTag: a4aae2b0-e35f-4a3b-be34-b818e4044bc8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Deposit Amount' = SUM(fact_customer_credit[Monthly_Balance])
+		lineageTag: 83d7622e-e193-46c4-ac50-a925d13e2533
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Credit Limit' = AVERAGE(fact_customer_credit[Changed_Credit_Limit])
+		lineageTag: 0b4f7454-736f-445d-a262-6e4202b25ebd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Customers Trend' =
+			
+			VAR CurrentMonth =
+			    MAX(dim_date[Month_Number])
+			
+			VAR CurrentValue =
+			    [Total Customers]
+			
+			VAR PreviousValue =
+			    CALCULATE(
+			        [Total Customers],
+			        FILTER(
+			            ALL(dim_date),
+			            dim_date[Month_Number] = CurrentMonth - 1
+			        )
+			    )
+			
+			VAR Change =
+			    DIVIDE(CurrentValue - PreviousValue, PreviousValue)
+			
+			RETURN
+			IF(
+			    ISBLANK(PreviousValue),
+			    BLANK(),
+			    IF(Change >= 0,"▲ ","▼ ")
+			        & FORMAT(ABS(Change),"0.0%")
+			)
+		lineageTag: 91021cc0-f004-4a30-8545-5937f96fc6dd
+
+	measure 'Average Credit Score Trend' =
+			
+			VAR CurrentMonth =
+			    MAX(dim_date[Month_Number])
+			
+			VAR CurrentValue =
+			    [Average Credit Score]
+			
+			VAR PreviousValue =
+			    CALCULATE(
+			        [Average Credit Score],
+			        FILTER(
+			            ALL(dim_date),
+			            dim_date[Month_Number] = CurrentMonth - 1
+			        )
+			    )
+			
+			VAR Change =
+			    DIVIDE(CurrentValue - PreviousValue, PreviousValue)
+			
+			RETURN
+			IF(
+			    ISBLANK(PreviousValue),
+			    BLANK(),
+			    IF(Change >= 0,"▲ ","▼ ")
+			        & FORMAT(ABS(Change),"0.0%")
+			)
+		lineageTag: 535c2f94-af7c-44ef-bf70-c6bcdcdeb533
+
+	measure 'Credit Utilization Trend' =
+			
+			VAR CurrentMonth =
+			    MAX(dim_date[Month_Number])
+			
+			VAR CurrentValue =
+			    [Avg Credit Utilization %]
+			
+			VAR PreviousValue =
+			    CALCULATE(
+			        [Avg Credit Utilization %],
+			        FILTER(
+			            ALL(dim_date),
+			            dim_date[Month_Number] = CurrentMonth - 1
+			        )
+			    )
+			
+			RETURN
+			DIVIDE(CurrentValue - PreviousValue, PreviousValue)
+		lineageTag: c79180b8-0ca1-412f-b2ba-8f6804473bb3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Repeat Defaulter %' =
+			
+			DIVIDE(
+			    [Repeat Defaulters],
+			    [Total Customers],
+			    0
+			)
+		lineageTag: 14d2d0f3-dea0-4638-9ec5-beef568ab8f0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Delay in Payment' = AVERAGE('fact_customer_credit'[Delay_from_due_date])
+		lineageTag: 5ba4d3b7-75ba-4258-8120-dd265ae99d79
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Y-Axis Metric Selector'
+		lineageTag: 871a9798-d9ad-4a9a-a686-7b47dc97126f
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Y-Axis Metric Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Y-Axis Metric Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Y-Axis Metric Selector Fields'
+		isHidden
+		lineageTag: 76ab7ca9-d325-4d4c-ad10-57100d97ccdb
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Y-Axis Metric Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Y-Axis Metric Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 2ad72164-6087-461a-a441-b17c6b3e8d8d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Y-Axis Metric Selector' = calculated
+		mode: import
+		source =
+				{
+				    ("Credit_Score", NAMEOF('dim_credit_score'[Credit_Score]), 0),
+				    ("Credit_Utilization_Ratio", NAMEOF('fact_customer_credit'[Credit_Utilization_Ratio]), 1),
+				    ("High Risk %", NAMEOF('_Measure'[High Risk %]), 2),
+				    ("Delay_from_due_date", NAMEOF('fact_customer_credit'[Delay_from_due_date]), 3)
+				}
+
+	annotation PBI_Id = e512162e9b514f0b8824547f721562ae
+

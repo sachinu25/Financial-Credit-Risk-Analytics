@@ -1,0 +1,92 @@
+table dim_customer
+	lineageTag: e1688ee7-249b-4332-b8b0-35468af41948
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a75c5c7-9632-4649-9e1e-7b967c76e8e4
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_ID
+		dataType: string
+		lineageTag: c43e7a44-1185-4fb0-8837-f8af84676662
+		summarizeBy: none
+		sourceColumn: Customer_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: a817fb6a-35ff-487a-96e8-a74e5e7872c9
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column SSN
+		dataType: string
+		lineageTag: 39b342f8-8007-4fa9-8497-cceeb296ca13
+		summarizeBy: none
+		sourceColumn: SSN
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 66015d3e-8e3e-4d8b-9347-0655488b718b
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group' = ```
+			
+			SWITCH(
+			    TRUE(),
+			    dim_customer[Age] <= 25, "18-25",
+			    dim_customer[Age] <= 35, "26-35",
+			    dim_customer[Age] <= 45, "36-45",
+			    dim_customer[Age] <= 55, "46-55",
+			    "56+"
+			)
+			
+			```
+		lineageTag: 4e60785c-e809-443d-a4c3-5607d20e5540
+		summarizeBy: none
+		sortByColumn: 'Age Group Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group Sort' = ```
+			
+			SWITCH(
+			    TRUE(),
+			    dim_customer[Age] <= 25, 1,
+			    dim_customer[Age] <= 35, 2,
+			    dim_customer[Age] <= 45, 3,
+			    dim_customer[Age] <= 55, 4,
+			    5
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 92a2a4e7-f2c5-454d-9a0e-0d5b672d95bd
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    dim_customer_Table = financial_dashboard_Schema{[Name="dim_customer",Kind="Table"]}[Data]
+				in
+				    dim_customer_Table
+

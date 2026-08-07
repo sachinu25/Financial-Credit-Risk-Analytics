@@ -1,0 +1,40 @@
+table dim_loan
+	lineageTag: f9d79d4d-db7a-4b04-a3cf-437f8a625d56
+
+	column loan_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8bc70de4-3329-4ea4-99c1-f7eab6350e57
+		summarizeBy: none
+		sourceColumn: loan_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Loan_Tier
+		dataType: string
+		lineageTag: e13d9efe-1908-4296-b182-fc54624a2507
+		summarizeBy: none
+		sourceColumn: Loan_Tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column Loan_Tier_Sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 90b79d1f-ad3b-4d1a-b146-1f66afbd6aab
+		summarizeBy: none
+		sourceColumn: Loan_Tier_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_loan = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    dim_loan_Table = financial_dashboard_Schema{[Name="dim_loan",Kind="Table"]}[Data]
+				in
+				    dim_loan_Table
+

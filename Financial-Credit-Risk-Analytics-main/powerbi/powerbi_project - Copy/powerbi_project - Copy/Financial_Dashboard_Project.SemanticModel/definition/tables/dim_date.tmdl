@@ -1,0 +1,49 @@
+table dim_date
+	lineageTag: c7c69677-af92-4070-9695-29764b5b5184
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9eab5782-a5b6-4199-9525-5bb7b7f15b44
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 38e2d6af-88ed-424f-8cf0-19a61197feec
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Number
+		dataType: int64
+		formatString: 0
+		lineageTag: ee472726-87c5-4cde-a552-c22e46dafa52
+		summarizeBy: none
+		sourceColumn: Month_Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: faec1366-29cd-44b5-8cde-abfd8cd53e28
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    dim_date_Table = financial_dashboard_Schema{[Name="dim_date",Kind="Table"]}[Data]
+				in
+				    dim_date_Table
+

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "dt02creditmix00001",
+  "displayName": "Credit Mix Details",
+  "displayOption": "FitToPage",
+  "height": 1000,
+  "width": 1200,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "2a8f1d6b365666c4b7de",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_credit_mix"
+              }
+            },
+            "Property": "Credit_Mix"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_credit_mix",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "Credit_Mix"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Bad'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "ce589ce4dc6bcb02b97e",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "9f855ea4051deaad5d80",
+        "boundFilter": "2a8f1d6b365666c4b7de",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_credit_mix"
+              }
+            },
+            "Property": "Credit_Mix"
+          }
+        }
+      }
+    ]
+  },
+  "type": "Drillthrough"
+}

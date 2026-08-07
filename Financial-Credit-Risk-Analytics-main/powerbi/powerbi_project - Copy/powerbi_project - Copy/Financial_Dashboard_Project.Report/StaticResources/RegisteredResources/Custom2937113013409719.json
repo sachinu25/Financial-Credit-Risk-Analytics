@@ -1,0 +1,143 @@
+{
+  "name": "CreditRisk Enterprise",
+  "dataColors": [
+    "#2F5597",
+    "#16A34A",
+    "#EF4444",
+    "#F59E0B",
+    "#0891B2",
+    "#7C3AED",
+    "#059669",
+    "#DC2626",
+    "#1E3A8A",
+    "#D97706",
+    "#64748B",
+    "#0F172A"
+  ],
+  "bad": "#EF4444",
+  "neutral": "#F59E0B",
+  "good": "#16A34A",
+  "maximum": "#1E3A8A",
+  "minimum": "#EF4444",
+  "foreground": "#0F172A",
+  "tableAccent": "#2F5597",
+  "background": "#F8FAFC",
+  "foregroundNeutralSecondary": "#64748B",
+  "foregroundNeutralTertiary": "#94A3B8",
+  "backgroundLight": "#FFFFFF",
+  "backgroundNeutral": "#E2E8F0",
+  "hyperlink": "#2F5597",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif",
+      "color": "#0F172A"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "'Segoe UI Bold', wf_segoe-ui_bold, helvetica, arial, sans-serif",
+      "color": "#0B3A91"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif",
+      "color": "#334155"
+    },
+    "label": {
+      "fontSize": 11,
+      "fontFace": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
+      "color": "#64748B"
+    },
+    "largeTitle": {
+      "fontSize": 20,
+      "fontFace": "'Segoe UI Bold', wf_segoe-ui_bold, helvetica, arial, sans-serif",
+      "color": "#0B3A91"
+    },
+    "smallLabel": {
+      "fontSize": 10,
+      "fontFace": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
+      "color": "#64748B"
+    }
+  },
+  "visualStyles": {
+    "tableEx": {
+      "*": {
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#2F5597"
+              }
+            },
+            "fontSize": 11,
+            "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif",
+            "alignment": "Center"
+          }
+        ],
+        "values": [
+          {
+            "fontSize": 10,
+            "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif"
+          }
+        ],
+        "total": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#0F172A"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#EFF6FF"
+              }
+            },
+            "fontSize": 11,
+            "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif"
+          }
+        ],
+        "grid": [
+          {
+            "rowPadding": 4
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "rowHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1E3A8A"
+              }
+            },
+            "fontSize": 11,
+            "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif"
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#2F5597"
+              }
+            },
+            "fontSize": 11,
+            "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif"
+          }
+        ]
+      }
+    }
+  }
+}

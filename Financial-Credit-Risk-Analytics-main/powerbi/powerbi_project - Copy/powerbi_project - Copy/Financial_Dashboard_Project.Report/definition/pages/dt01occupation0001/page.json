@@ -1,0 +1,50 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "dt01occupation0001",
+  "displayName": "Occupation Details",
+  "displayOption": "FitToPage",
+  "height": 1350,
+  "width": 1200,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "47d511c01d01c5cdb46e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_occupation"
+              }
+            },
+            "Property": "Occupation"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "e924ff10e0cc8aebc8c5",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "1e1d7208084a0b4a005a",
+        "boundFilter": "47d511c01d01c5cdb46e",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_occupation"
+              }
+            },
+            "Property": "Occupation"
+          }
+        }
+      }
+    ]
+  },
+  "type": "Drillthrough"
+}

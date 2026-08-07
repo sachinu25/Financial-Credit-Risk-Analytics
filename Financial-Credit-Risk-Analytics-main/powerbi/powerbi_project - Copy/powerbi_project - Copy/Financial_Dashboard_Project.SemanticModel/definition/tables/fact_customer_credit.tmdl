@@ -1,0 +1,276 @@
+table fact_customer_credit
+	lineageTag: f03db5ed-9367-40c4-8e72-8903a2118e36
+
+	column customer_credit_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f395ffb-1a9f-45fa-9303-9415ab9a6ad8
+		summarizeBy: sum
+		sourceColumn: customer_credit_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8821ef93-a34e-4cbc-8645-a7ecbe891b83
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bef3065e-77a3-4973-b48b-fbbb8029f3b5
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupation_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f1dee50-4fa0-4044-af4d-1a0663fcdd19
+		summarizeBy: none
+		sourceColumn: occupation_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_mix_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2737b0a4-1c17-4a2b-830d-c15549270193
+		summarizeBy: none
+		sourceColumn: credit_mix_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_behaviour_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7119c45e-f720-4a11-89cf-061238e9985f
+		summarizeBy: none
+		sourceColumn: payment_behaviour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3783d197-e043-467d-90f4-ae29768c37a3
+		summarizeBy: none
+		sourceColumn: loan_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Payment_of_Min_Amount
+		dataType: string
+		lineageTag: ec4e3ba6-09bc-46eb-b1a8-4cccbe2efcb8
+		summarizeBy: none
+		sourceColumn: Payment_of_Min_Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Annual_Income
+		dataType: double
+		lineageTag: de9f7b84-efa8-47e0-ae55-ce486c4f7e3b
+		summarizeBy: sum
+		sourceColumn: Annual_Income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Monthly_Inhand_Salary
+		dataType: double
+		lineageTag: 53a81d57-f2d9-459c-bb53-7abca0f0fa97
+		summarizeBy: sum
+		sourceColumn: Monthly_Inhand_Salary
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Num_Bank_Accounts
+		dataType: int64
+		formatString: 0
+		lineageTag: b32f1e37-1450-48fe-892b-103844c9ad59
+		summarizeBy: sum
+		sourceColumn: Num_Bank_Accounts
+
+		annotation SummarizationSetBy = Automatic
+
+	column Num_Credit_Card
+		dataType: int64
+		formatString: 0
+		lineageTag: dcca61d3-f850-4f6f-acb7-f4742091de58
+		summarizeBy: sum
+		sourceColumn: Num_Credit_Card
+
+		annotation SummarizationSetBy = Automatic
+
+	column Interest_Rate
+		dataType: double
+		lineageTag: 02908150-b83d-413f-b271-7f13783267ca
+		summarizeBy: sum
+		sourceColumn: Interest_Rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Num_of_Loan
+		dataType: int64
+		formatString: 0
+		lineageTag: 13eaa557-457b-402e-873f-13b65aa0c6f3
+		summarizeBy: sum
+		sourceColumn: Num_of_Loan
+
+		annotation SummarizationSetBy = Automatic
+
+	column Delay_from_due_date
+		dataType: int64
+		formatString: 0
+		lineageTag: 3560853a-03cc-44b6-98db-92c1b221736d
+		summarizeBy: sum
+		sourceColumn: Delay_from_due_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Changed_Credit_Limit
+		dataType: double
+		lineageTag: 04a938c9-9f3f-4a36-a319-7a031a786346
+		summarizeBy: sum
+		sourceColumn: Changed_Credit_Limit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Num_Credit_Inquiries
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a1a44f8-9346-4469-ae5a-84e251e83178
+		summarizeBy: sum
+		sourceColumn: Num_Credit_Inquiries
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outstanding_Debt
+		dataType: double
+		lineageTag: 56a2a3dd-276e-4954-8723-8b89e1c7b8e1
+		summarizeBy: sum
+		sourceColumn: Outstanding_Debt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Credit_Utilization_Ratio
+		dataType: double
+		lineageTag: 8691780f-bdb6-4219-920d-d46489609dbf
+		summarizeBy: sum
+		sourceColumn: Credit_Utilization_Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Credit_History_Age_Months
+		dataType: int64
+		formatString: 0
+		lineageTag: 917a51b5-2a3f-435e-bb66-1646cfb1be29
+		summarizeBy: sum
+		sourceColumn: Credit_History_Age_Months
+
+		annotation SummarizationSetBy = Automatic
+
+	column Total_EMI_per_month
+		dataType: double
+		lineageTag: 09b8d938-24d5-44d3-9457-0de8b1d4237d
+		summarizeBy: sum
+		sourceColumn: Total_EMI_per_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Amount_invested_monthly
+		dataType: double
+		lineageTag: 07e5a8e5-17a8-402c-aaa2-ad74c6397a55
+		summarizeBy: sum
+		sourceColumn: Amount_invested_monthly
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Monthly_Balance
+		dataType: double
+		lineageTag: 7fe51b51-b4a8-4463-8fb9-1dd62d88bc41
+		summarizeBy: sum
+		sourceColumn: Monthly_Balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column credit_score_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d19c6ff8-b282-4e5a-9df2-c5122089fae9
+		summarizeBy: none
+		sourceColumn: credit_score_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Annual Income Band' = ```
+			
+			SWITCH(
+			    TRUE(),
+			    fact_customer_credit[Annual_Income] < 50000, "< $50K",
+			    fact_customer_credit[Annual_Income] < 100000, "$50K-$100K",
+			    fact_customer_credit[Annual_Income] < 200000, "$100K-$200K",
+			    fact_customer_credit[Annual_Income] < 300000, "$200K-$300K",
+			    "> $300K"
+			)
+			
+			```
+		lineageTag: e84457f5-a567-479c-84e3-1642d3281234
+		summarizeBy: none
+		sortByColumn: 'Annual Income Band Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Annual Income Band Sort' = ```
+			
+			SWITCH(
+			    TRUE(),
+			    fact_customer_credit[Annual_Income] < 50000, 1,
+			    fact_customer_credit[Annual_Income] < 100000, 2,
+			    fact_customer_credit[Annual_Income] < 200000, 3,
+			    fact_customer_credit[Annual_Income] < 300000, 4,
+			    5
+			)
+			
+			```
+		formatString: 0
+		lineageTag: e3bd3d15-95bf-4c26-b216-d4abec9e1234
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_customer_credit = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    fact_customer_credit_Table = financial_dashboard_Schema{[Name="fact_customer_credit",Kind="Table"]}[Data]
+				in
+				    fact_customer_credit_Table
+
+	annotation PBI_ResultType = Table
+

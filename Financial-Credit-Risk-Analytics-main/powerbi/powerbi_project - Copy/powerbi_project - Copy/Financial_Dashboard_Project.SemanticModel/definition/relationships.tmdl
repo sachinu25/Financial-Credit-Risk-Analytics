@@ -1,0 +1,28 @@
+relationship AutoDetected_b1c81a9b-6d44-4b41-90c6-019ee528e76b
+	fromColumn: fact_customer_credit.credit_mix_key
+	toColumn: dim_credit_mix.credit_mix_key
+
+relationship AutoDetected_62578dad-5e6c-4ede-a9be-20c99c426b8f
+	fromColumn: fact_customer_credit.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship AutoDetected_32e264fd-e938-45e0-901c-2b9194abc458
+	fromColumn: fact_customer_credit.date_key
+	toColumn: dim_date.date_key
+
+relationship AutoDetected_087647b7-d0ef-4857-8c87-ff668b2f0435
+	fromColumn: fact_customer_credit.loan_key
+	toColumn: dim_loan.loan_key
+
+relationship AutoDetected_42f75c50-51a7-41f6-93c3-d02362b09b83
+	fromColumn: fact_customer_credit.payment_behaviour_key
+	toColumn: dim_payment_behaviour.payment_behaviour_key
+
+relationship AutoDetected_c3188463-adb0-4c08-bb64-c871f5947da0
+	fromColumn: fact_customer_credit.occupation_key
+	toColumn: dim_occupation.occupation_key
+
+relationship AutoDetected_cb25aa7e-9286-429c-b07a-f150b1f573d3
+	fromColumn: fact_customer_credit.credit_score_key
+	toColumn: dim_credit_score.credit_score_key
+

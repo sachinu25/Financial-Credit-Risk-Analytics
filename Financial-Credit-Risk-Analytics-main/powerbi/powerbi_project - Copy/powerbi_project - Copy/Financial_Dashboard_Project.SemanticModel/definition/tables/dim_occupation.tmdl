@@ -1,0 +1,33 @@
+table dim_occupation
+	lineageTag: 8b674354-a83b-48ca-8b1a-5eff447e9ef7
+
+	column occupation_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ecdf12f1-aade-40ce-a4ee-e14e48d159df
+		summarizeBy: none
+		sourceColumn: occupation_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Occupation
+		dataType: string
+		lineageTag: 7acc68c6-7f94-467c-8cb0-75ce7215e75a
+		summarizeBy: none
+		sourceColumn: Occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_occupation = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    dim_occupation_Table = financial_dashboard_Schema{[Name="dim_occupation",Kind="Table"]}[Data]
+				in
+				    dim_occupation_Table
+
+	annotation PBI_ResultType = Table
+

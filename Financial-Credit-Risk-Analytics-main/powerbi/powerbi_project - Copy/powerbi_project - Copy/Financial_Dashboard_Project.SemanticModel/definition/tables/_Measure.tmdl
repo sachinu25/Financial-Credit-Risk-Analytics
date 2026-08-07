@@ -1,0 +1,931 @@
+table _Measure
+	lineageTag: 44ed6985-9c1e-4095-a930-1e11ae7d5c42
+
+	measure 'Youngest Customer' = ```
+			
+			CALCULATE(
+			    MIN(dim_customer[Age])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: ad902487-bba6-4749-a965-a66ccb743ff4
+
+	measure 'Highest Risk Age Group' = ```
+			
+			CALCULATE(
+			    MAXX(
+			        TOPN(
+			            1, 
+			            ALL(dim_customer[Age Group]), 
+			            SUM(fact_customer_credit[Outstanding_Debt])
+			        ), 
+			        dim_customer[Age Group]
+			    ),
+			    REMOVEFILTERS(dim_customer)
+			)
+			
+			```
+		lineageTag: e95203c8-0927-4afa-b934-b62016966f99
+
+	measure 'Most Common Age Group' = ```
+			
+			CALCULATE(
+			    MAXX(
+			        TOPN(
+			            1, 
+			            ALL(dim_customer[Age Group]), 
+			            DISTINCTCOUNT(dim_customer[Customer_ID])
+			        ), 
+			        dim_customer[Age Group]
+			    ),
+			    REMOVEFILTERS(dim_customer)
+			)
+			
+			
+			```
+		lineageTag: 85fd5c53-20be-4b0b-98da-7a3436af34a0
+
+	measure 'Bad Credit Pct 25 and Over' = ```
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(dim_customer[Customer_ID]),
+			        dim_customer[Age] >= 25,
+			        dim_credit_mix[Credit_Mix] = "Bad"
+			    ),
+			    CALCULATE(
+			        DISTINCTCOUNT(dim_customer[Customer_ID]),
+			        dim_customer[Age] >= 25,
+			        REMOVEFILTERS(dim_credit_mix)
+			    ),
+			    0
+			)
+			
+			```
+		lineageTag: 5c37db07-b498-4780-aed9-b3d7bb25c7b1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Credit Utilization Under 30' = ```
+			
+			CALCULATE(
+			    DIVIDE(
+			        SUM(fact_customer_credit[Outstanding_Debt]),
+			        SUM(fact_customer_credit[Total_EMI_per_month]),
+			        0
+			    ),
+			    dim_customer[Age] < 30,
+			    REMOVEFILTERS(dim_customer)
+			)
+			
+			```
+		lineageTag: 1790479f-2679-45a8-9460-7d7287fc599c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Interest Rate' = AVERAGE(fact_customer_credit[Interest_Rate])
+		lineageTag: f0b3a7e7-cdd8-494f-8824-cd894c19a8fd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Outstanding Debt' = AVERAGE(fact_customer_credit[Outstanding_Debt])
+		lineageTag: 6f408c20-c038-4505-8448-f2a5e6f1e0fb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg EMI' = AVERAGE(fact_customer_credit[Total_EMI_per_month])
+		lineageTag: 6d2a0ba8-5836-4b38-9abf-6c5b65491ded
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Credit Limit Change' = AVERAGE(fact_customer_credit[Changed_Credit_Limit])
+		lineageTag: 443c8d11-1676-4226-9490-f45382be3eec
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'High Risk %' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_customer_credit[customer_key]),
+			        dim_credit_mix[Credit_Mix] = "Bad"
+			    ),
+			    DISTINCTCOUNT(fact_customer_credit[customer_key])
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 8f0dc035-9bcd-4885-8099-3064c851e983
+
+	measure 'On Time Payment %' =
+			
+			DIVIDE(
+			CALCULATE(
+			DISTINCTCOUNT(fact_customer_credit[customer_key]),
+			fact_customer_credit[Delay_from_due_date] <=5
+			),
+			DISTINCTCOUNT(fact_customer_credit[customer_key])
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1066cfeb-42a9-469d-9a4b-2e629cfc324d
+
+	measure 'Potential Upgrade Customers' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(dim_customer[Customer_ID]),
+			    dim_credit_mix[Credit_Mix] = "Standard",
+			    fact_customer_credit[Delay_from_due_date] <= 3,
+			    fact_customer_credit[Credit_Utilization_Ratio] < 30
+			)
+		formatString: 0
+		lineageTag: 3b3cae6e-9992-45fb-b262-f8794781887a
+
+	measure 'Financially Stressed Customers' =
+			
+			VAR AvgUtil =
+			    CALCULATE(
+			        AVERAGE(fact_customer_credit[Credit_Utilization_Ratio]),
+			        ALL(fact_customer_credit)
+			    )
+			RETURN
+			CALCULATE(
+			    DISTINCTCOUNT(fact_customer_credit[Customer_Key]),
+			    fact_customer_credit[Credit_Utilization_Ratio] > AvgUtil,
+			    fact_customer_credit[Delay_from_due_date] > 15
+			)
+		formatString: 0
+		lineageTag: 86e53a2d-98f2-4a33-888e-093f8736d2c4
+
+	measure 'High Risk Customer Count' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(fact_customer_credit[Customer_Key]),
+			    dim_credit_mix[Credit_Mix] = "Bad"
+			)
+		formatString: 0
+		lineageTag: b521b257-6f4b-4446-95e1-02f18c39f1f4
+
+	measure 'Avg Credit Utilization %' = AVERAGE('fact_customer_credit'[Credit_Utilization_Ratio])
+		formatString: 0.00
+		lineageTag: 74074071-0d49-4bed-bddf-8e8b60e7ca44
+
+	measure 'Executive Insights' =
+			
+			VAR Risk = [High Risk %]
+			VAR Income = [Avg Annual Income]
+			VAR Delay = [Avg Delay in Payment]
+			VAR Util = [Avg Credit Utilization %]
+			VAR OnTime = [On Time Payment %]
+			VAR CreditScore = [Average Credit Score]
+			
+			/* ---------- Portfolio Status ---------- */
+			
+			VAR PortfolioStatus =
+			SWITCH(
+			    TRUE(),
+			    Risk >= 0.30 || OnTime < 0.70 || Delay >= 25, "🔴 CRITICAL",
+			    Risk >= 0.20 || OnTime < 0.85 || Delay >= 15, "🟡 NEEDS ATTENTION",
+			    "🟢 HEALTHY"
+			)
+			
+			/* ---------- Individual Alerts ---------- */
+			
+			VAR RiskMsg =
+			SWITCH(
+			    TRUE(),
+			    Risk >= 0.30, "Very high proportion of risky customers.",
+			    Risk >= 0.20, "High-risk customer base is increasing.",
+			    Risk >= 0.10, "Risk remains under control.",
+			    "Low portfolio risk."
+			)
+			
+			VAR DelayMsg =
+			SWITCH(
+			    TRUE(),
+			    Delay >= 25, "Payment delays are critical.",
+			    Delay >= 15, "Payment delays require monitoring.",
+			    Delay >= 7, "Minor payment delays observed.",
+			    "Payments are generally on time."
+			)
+			
+			VAR UtilMsg =
+			SWITCH(
+			    TRUE(),
+			    Util >= 70, "Credit utilization is very high.",
+			    Util >= 50, "Credit utilization is moderate.",
+			    "Healthy credit utilization."
+			)
+			
+			VAR PaymentMsg =
+			SWITCH(
+			    TRUE(),
+			    OnTime >= 90, "Excellent payment discipline.",
+			    OnTime >= 80, "Good payment behavior.",
+			    OnTime >= 70, "Payment performance needs improvement.",
+			    "Poor payment behavior detected."
+			)
+			
+			VAR ScoreMsg =
+			SWITCH(
+			    TRUE(),
+			    CreditScore >= 700, "Overall credit quality is strong.",
+			    CreditScore >= 600, "Average credit quality.",
+			    "Weak customer credit quality."
+			)
+			
+			/* ---------- Recommendation ---------- */
+			
+			VAR Recommendation =
+			SWITCH(
+			    TRUE(),
+			
+			    Risk >= 0.30 && Delay >= 20,
+			        "Prioritize high-risk customers, tighten collections, and reduce credit exposure.",
+			
+			    Util >= 70,
+			        "Review credit limits and monitor utilization trends.",
+			
+			    OnTime < 80,
+			        "Improve repayment performance through reminder and collection strategies.",
+			
+			    CreditScore < 600,
+			        "Review customer portfolio and strengthen credit approval policies.",
+			
+			    "Portfolio performance is stable. Continue monitoring key financial indicators."
+			)
+			
+			/* ---------- Final Output ---------- */
+			
+			RETURN
+			
+			"Portfolio Status : " & PortfolioStatus
+			
+			& UNICHAR(10) & UNICHAR(10)
+			
+			& "High Risk Customers : "
+			& FORMAT(Risk,"0.0%")
+			
+			& UNICHAR(10)
+			
+			& "Average Credit Score : "
+			& FORMAT(CreditScore,"0")
+			
+			& UNICHAR(10)
+			
+			& "Average Annual Income : $"
+			& FORMAT(Income/1000,"#,##0.0")
+			& "K"
+			
+			& UNICHAR(10)
+			
+			& "Average Payment Delay : "
+			& FORMAT(Delay,"0.0")
+			& " Days"
+			
+			& UNICHAR(10)
+			
+			& "Credit Utilization : "
+			& FORMAT(Util,"0.0")
+			& "%"
+			
+			& UNICHAR(10)
+			
+			& "On-Time Payment : "
+			& FORMAT(OnTime,"0.0")
+			& "%"
+			
+			& UNICHAR(10)
+			
+			& UNICHAR(10)
+			
+			& "Key Insights"
+			
+			& UNICHAR(10)
+			
+			& "• " & RiskMsg
+			
+			& UNICHAR(10)
+			
+			& "• " & DelayMsg
+			
+			& UNICHAR(10)
+			
+			& "• " & UtilMsg
+			
+			& UNICHAR(10)
+			
+			& "• " & PaymentMsg
+			
+			& UNICHAR(10)
+			
+			& "• " & ScoreMsg
+			
+			& UNICHAR(10)
+			
+			& UNICHAR(10)
+			
+			& "Recommendation"
+			
+			& UNICHAR(10)
+			
+			& Recommendation
+		lineageTag: 806447dc-9f78-4ed8-961d-6988351bfd18
+
+	measure 'Total Customers' = DISTINCTCOUNT(fact_customer_credit[customer_key])
+		formatString: #,##0
+		lineageTag: 6fd04f8b-3818-4c93-9b0d-2365ed7c1234
+
+	measure 'Average Age' = AVERAGE(dim_customer[Age])
+		formatString: 0.00
+		lineageTag: 8a1f80d5-0a2d-4d7b-bc9a-5c63af6c1234
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Occupations' = DISTINCTCOUNT(dim_occupation[Occupation])
+		formatString: #,##0
+		lineageTag: 72568fb8-4f58-458b-a75f-736d3b321234
+
+	measure 'Average Credit Score Proxy' = AVERAGE(fact_customer_credit[credit_score_key])
+		formatString: 0.00
+		lineageTag: c0f43df3-bd0e-4858-940e-12b46a211234
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Customer Intelligence Insights' = ```
+			
+			VAR AvgAge = AVERAGE(dim_customer[Age])
+			VAR AvgIncome = [Avg Annual Income]
+			VAR TopOccupation =
+			    CALCULATE(
+			        MAXX(
+			            TOPN(1, ALL(dim_occupation[Occupation]), DISTINCTCOUNT(dim_customer[Customer_ID])),
+			            dim_occupation[Occupation]
+			        ),
+			        REMOVEFILTERS(dim_occupation)
+			    )
+			VAR CommonAgeGroup = [Most Common Age Group]
+			VAR TotalCustomers = DISTINCTCOUNT(dim_customer[Customer_ID])
+			VAR HighRisk = [High Risk %]
+			VAR AvgUtil = [Avg Credit Utilization %]
+			
+			RETURN
+			"Customer Base Summary"
+			& UNICHAR(10) & UNICHAR(10)
+			& "• Total Customers : " & FORMAT(TotalCustomers, "#,##0")
+			& UNICHAR(10)
+			& "• Average Age : " & FORMAT(AvgAge, "0.0") & " years"
+			& UNICHAR(10)
+			& "• Average Annual Income : $" & FORMAT(AvgIncome, "#,##0")
+			& UNICHAR(10)
+			& "• Dominant Age Group : " & CommonAgeGroup
+			& UNICHAR(10)
+			& "• Leading Occupation : " & TopOccupation
+			& UNICHAR(10) & UNICHAR(10)
+			& "Risk Assessment :"
+			& UNICHAR(10)
+			& "• High Risk Customers : " & FORMAT(HighRisk, "0.0%")
+			& UNICHAR(10)
+			& "• Average Credit Utilization : " & FORMAT(AvgUtil, "0.0") & "%"
+			& UNICHAR(10) & UNICHAR(10)
+			& "Recommendation :"
+			& UNICHAR(10)
+			& SWITCH(
+			    TRUE(),
+			    HighRisk >= 0.25, "Portfolio has significant high-risk concentration. Review customer segments with elevated credit utilization.",
+			    HighRisk >= 0.15, "Moderate risk detected. Focus on occupation groups with highest delay patterns.",
+			    "Customer demographics indicate a balanced portfolio. Continue monitoring age group trends."
+			)
+			
+			```
+		lineageTag: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+
+	measure 'Late Payment %' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_customer_credit[customer_key]),
+			        fact_customer_credit[Delay_from_due_date] > 5
+			    ),
+			    DISTINCTCOUNT(fact_customer_credit[customer_key])
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: b2c3d4e5-f6a7-8901-bcde-f12345678901
+
+	measure 'Credit Risk Analysis Insights' = ```
+			
+			VAR HighRisk = [High Risk %]
+			VAR AvgUtil = [Avg Credit Utilization %]
+			VAR AvgDelay = [Avg Delay in Payment]
+			VAR AvgDebt = [Avg Outstanding Debt]
+			VAR LatePayment = [Late Payment %]
+			VAR StressedCount = [Financially Stressed Customers]
+			
+			RETURN
+			"Portfolio Risk Assessment"
+			& UNICHAR(10) & UNICHAR(10)
+			& "• High Risk Proportion : " & FORMAT(HighRisk, "0.0%")
+			& UNICHAR(10)
+			& "• Late Payment Rate : " & FORMAT(LatePayment, "0.0%")
+			& UNICHAR(10)
+			& "• Average Credit Utilization : " & FORMAT(AvgUtil, "0.0") & "%"
+			& UNICHAR(10)
+			& "• Average Payment Delay : " & FORMAT(AvgDelay, "0.0") & " days"
+			& UNICHAR(10)
+			& "• Average Outstanding Debt : $" & FORMAT(AvgDebt, "#,##0")
+			& UNICHAR(10)
+			& "• Financially Stressed Customers : " & FORMAT(StressedCount, "#,##0")
+			& UNICHAR(10) & UNICHAR(10)
+			& "Action Required :"
+			& UNICHAR(10)
+			& SWITCH(
+			    TRUE(),
+			    HighRisk >= 0.25, "Critical — Over 25% of portfolio is high risk. Immediate review and intervention required.",
+			    LatePayment >= 0.40, "Warning — Late payment rate exceeds 40%. Strengthen collections and payment reminders.",
+			    AvgUtil >= 60, "Caution — Average utilization above 60%. Monitor credit exposure closely.",
+			    "Portfolio risk levels are within acceptable thresholds. Maintain current monitoring."
+			)
+			
+			```
+		lineageTag: c3d4e5f6-a7b8-9012-cdef-123456789012
+
+	measure 'Customers With Delays' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_customer_credit[customer_key]),
+			    fact_customer_credit[Delay_from_due_date] > 5
+			)
+		formatString: #,##0
+		lineageTag: d4e5f6a7-b8c9-0123-def0-123456789abc
+
+	measure 'Payment & Collections Insights' =
+			
+			VAR OnTime = [On Time Payment %]
+			VAR Late = [Late Payment %]
+			VAR Delay = [Avg Delay in Payment]
+			VAR DelayCustomers = [Customers With Delays]
+			VAR RepeatRate = [Repeat Defaulter %]
+			
+			VAR PortfolioState =
+			    SWITCH(
+			        TRUE(),
+			        OnTime >= 0.85 && Late <= 0.15, "🟢 Excellent",
+			        OnTime >= 0.70, "🟡 Stable",
+			        "🔴 Needs Attention"
+			    )
+			
+			VAR Recommendation =
+			    SWITCH(
+			        TRUE(),
+			        RepeatRate > 0.25,
+			            "🚨 High repeat defaulters detected. Tighten collection strategy.",
+			        Delay > 20,
+			            "⚠ Average payment delay is increasing. Follow-up recommended.",
+			        Late > 0.50,
+			            "📉 Late payments are high. Monitor customer repayment behaviour.",
+			        OnTime >= 0.85,
+			            "✅ Payment behaviour is healthy. Maintain current strategy.",
+			        "ℹ Continue monitoring portfolio."
+			    )
+			
+			RETURN
+			"📌 Portfolio Status: " & PortfolioState
+			& UNICHAR(10) & UNICHAR(10)
+			& "✅ On-Time Payment : " & FORMAT(OnTime,"0.0%")
+			& UNICHAR(10)
+			& "🔴 Late Payment : " & FORMAT(Late,"0.0%")
+			& UNICHAR(10)
+			& "⏳ Avg Payment Delay : " & FORMAT(Delay,"0.0") & " Days"
+			& UNICHAR(10)
+			& "👥 Customers With Delay : " & FORMAT(DelayCustomers,"#,##0")
+			& UNICHAR(10)
+			& "♻ Repeat Defaulters : " & FORMAT(RepeatRate,"0.0%")
+			& UNICHAR(10) & UNICHAR(10)
+			& "💡 Recommendation"
+			& UNICHAR(10)
+			& Recommendation
+		lineageTag: e5f6a7b8-c9d0-1234-ef01-23456789abcd
+
+	measure 'Debt-to-Income Ratio' =
+			DIVIDE(
+			    [Avg Outstanding Debt],
+			    [Avg Annual Income]
+			) * 100
+		formatString: 0.0
+		lineageTag: a7b8c9d0-e1f2-3456-0123-456789abcdef
+
+	measure 'Portfolio Health Score' = ```
+			
+			VAR OnTime = [On Time Payment %]
+			VAR LowRisk = 1 - [High Risk %]
+			VAR LowUtil = MAX(0, (100 - [Avg Credit Utilization %]) / 100)
+			VAR LowDelay = MAX(0, (30 - [Avg Delay in Payment]) / 30)
+			
+			RETURN
+			ROUND((OnTime * 0.30 + LowRisk * 0.30 + LowUtil * 0.20 + LowDelay * 0.20) * 100, 0)
+			
+			```
+		formatString: 0
+		lineageTag: c9d0e1f2-a3b4-5678-2345-6789abcdef01
+
+	measure 'Healthy Customer %' = ```
+			
+			VAR TotalCustomers = [Total Customers]
+			VAR StressedCustomers = [Financially Stressed Customers]
+			
+			RETURN
+			DIVIDE(TotalCustomers - StressedCustomers, TotalCustomers)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d0e1f2a3-b4c5-6789-3456-789abcdef012
+
+	measure 'Executive Summary Narrative' = ```
+			
+			VAR TotalCust = [Total Customers]
+			VAR HealthScore = [Portfolio Health Score]
+			VAR OnTime = [On Time Payment %]
+			VAR LatePmt = [Late Payment %]
+			VAR HighRisk = [High Risk %]
+			VAR AvgDebt = [Avg Outstanding Debt]
+			VAR AvgIncome = [Avg Annual Income]
+			VAR DTI = [Debt-to-Income Ratio]
+			VAR AvgUtil = [Avg Credit Utilization %]
+			VAR StressedCust = [Financially Stressed Customers]
+			VAR HealthyCust = [Healthy Customer %]
+			VAR AvgDelay = [Avg Delay in Payment]
+			
+			RETURN
+			"Portfolio Overview"
+			& UNICHAR(10)
+			& "The portfolio comprises " & FORMAT(TotalCust, "#,##0") & " customers with a composite health score of " & FORMAT(HealthScore, "0") & "/100."
+			& UNICHAR(10) & UNICHAR(10)
+			& "Risk & Payment Performance"
+			& UNICHAR(10)
+			& "• " & FORMAT(OnTime, "0.0%") & " of customers pay on time | " & FORMAT(LatePmt, "0.0%") & " show late payment behaviour"
+			& UNICHAR(10)
+			& "• " & FORMAT(HighRisk, "0.0%") & " of the portfolio is classified as high risk"
+			& UNICHAR(10)
+			& "• Average payment delay is " & FORMAT(AvgDelay, "0.0") & " days from due date"
+			& UNICHAR(10) & UNICHAR(10)
+			& "Financial Health"
+			& UNICHAR(10)
+			& "• Average annual income : $" & FORMAT(AvgIncome, "#,##0") & " | Average debt : $" & FORMAT(AvgDebt, "#,##0")
+			& UNICHAR(10)
+			& "• Debt-to-income ratio : " & FORMAT(DTI, "0.0") & "% | Credit utilization : " & FORMAT(AvgUtil, "0.0") & "%"
+			& UNICHAR(10)
+			& "• " & FORMAT(HealthyCust, "0.0%") & " of customers are financially healthy | " & FORMAT(StressedCust, "#,##0") & " require monitoring"
+			
+			```
+		lineageTag: e1f2a3b4-c5d6-7890-4567-89abcdef0123
+
+	measure 'Executive Recommendations' = ```
+			
+			VAR HighRisk = [High Risk %]
+			VAR LatePmt = [Late Payment %]
+			VAR AvgUtil = [Avg Credit Utilization %]
+			VAR DTI = [Debt-to-Income Ratio]
+			VAR OnTime = [On Time Payment %]
+			VAR StressedCust = [Financially Stressed Customers]
+			
+			RETURN
+			"Priority Actions"
+			& UNICHAR(10) & UNICHAR(10)
+			& IF(HighRisk >= 0.20, "⚠ Escalate collection efforts for high-risk segment (" & FORMAT(HighRisk, "0.0%") & " of portfolio)." & UNICHAR(10), "")
+			& IF(LatePmt >= 0.30, "⚠ Implement automated payment reminders — late payment rate at " & FORMAT(LatePmt, "0.0%") & "." & UNICHAR(10), "")
+			& IF(AvgUtil >= 50, "⚠ Monitor customers with utilization above 50% — current average is " & FORMAT(AvgUtil, "0.0") & "%." & UNICHAR(10), "")
+			& IF(DTI >= 30, "⚠ Review debt restructuring options — DTI ratio at " & FORMAT(DTI, "0.0") & "%." & UNICHAR(10), "")
+			& IF(StressedCust >= 200, "⚠ Target " & FORMAT(StressedCust, "#,##0") & " financially stressed customers with proactive outreach." & UNICHAR(10), "")
+			& IF(OnTime >= 0.70, "✓ Retain and reward on-time payers (" & FORMAT(OnTime, "0.0%") & ") with loyalty incentives." & UNICHAR(10), "")
+			& UNICHAR(10)
+			& "Strategic Outlook"
+			& UNICHAR(10)
+			& SWITCH(
+			    TRUE(),
+			    HighRisk >= 0.30, "Portfolio requires immediate executive intervention. Risk levels are critical.",
+			    LatePmt >= 0.40, "Collections performance needs strengthening. Late payments trending high.",
+			    DTI >= 40, "Financial stress is elevated. Consider portfolio-wide debt management review.",
+			    "Portfolio fundamentals are stable. Maintain current risk management framework."
+			)
+			
+			```
+		lineageTag: f2a3b4c5-d6e7-8901-5678-9abcdef01234
+
+	measure 'Average Credit Score' =
+			
+			AVERAGEX(
+			    FILTER(
+			        fact_customer_credit,
+			        NOT ISBLANK(fact_customer_credit[credit_score_key])
+			    ),
+			    fact_customer_credit[credit_score_key]
+			)
+		lineageTag: 3bc7615b-be76-4c18-aa11-29eabc1ba78a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Repeat Defaulters' =
+			
+			VAR RepeatCustomers =
+			    FILTER(
+			        VALUES(dim_customer[Customer_Key]),
+			        CALCULATE(
+			            COUNTROWS(
+			                FILTER(
+			                    fact_customer_credit,
+			                    fact_customer_credit[Delay_from_due_date] > 0
+			                )
+			            )
+			        ) > 1
+			    )
+			RETURN
+			COUNTROWS(RepeatCustomers)
+		formatString: 0
+		lineageTag: 6b47241a-17e1-4e8e-b9d4-f96b49d2b637
+
+	measure 'P4 Insight - Payment Status' =
+			VAR OnTime = [On Time Payment %]
+			VAR LatePmt = [Late Payment %]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    OnTime >= 0.80 && LatePmt <= 0.25, "🟢 HEALTHY — Payment compliance at " & FORMAT(OnTime, "0.0%") & " with controlled late payment rate of " & FORMAT(LatePmt, "0.0%") & ".",
+			    OnTime >= 0.65, "🟡 MODERATE — On-time payments at " & FORMAT(OnTime, "0.0%") & ". Late payment rate at " & FORMAT(LatePmt, "0.0%") & " needs monitoring.",
+			    "🔴 AT RISK — Payment compliance is only " & FORMAT(OnTime, "0.0%") & ". Late payment rate critical at " & FORMAT(LatePmt, "0.0%") & ". Immediate action required."
+			)
+		lineageTag: p4ins01aa-1111-2222-3333-000000000001
+
+	measure 'P4 Insight - On-Time Payment' =
+			VAR OnTime = [On Time Payment %]
+			VAR paymentTrend =
+			    SWITCH(
+			        TRUE(),
+			        OnTime >= 0.80, "showing strong repayment discipline.",
+			        OnTime >= 0.65, "showing moderate repayment discipline.",
+			        "below acceptable threshold — repayment discipline needs improvement."
+			    )
+			RETURN "On-time payment rate at " & FORMAT(OnTime, "0.0%") & " — " & paymentTrend
+		lineageTag: p4ins02aa-1111-2222-3333-000000000002
+
+	measure 'P4 Insight - Late Payment' =
+			VAR LatePmt = [Late Payment %]
+			VAR DelayedCust = [Customers With Delays]
+			VAR Severity =
+			    SWITCH(
+			        TRUE(),
+			        LatePmt >= 0.50, "Critical — exceeds 50% portfolio threshold.",
+			        LatePmt >= 0.30, "Warning — above 30% benchmark. Strengthen collections.",
+			        "Within acceptable range. Continue monitoring."
+			    )
+			RETURN "Late payment rate: " & FORMAT(LatePmt, "0.0%") & " across " & FORMAT(DelayedCust, "#,##0") & " customers. " & Severity
+		lineageTag: p4ins03aa-1111-2222-3333-000000000003
+
+	measure 'P4 Insight - Avg Delay' =
+			VAR AvgDelay = [Avg Delay in Payment]
+			VAR AvgEMI = [Avg EMI]
+			VAR Severity =
+			    SWITCH(
+			        TRUE(),
+			        AvgDelay >= 25, "Critical delay — exceeds 25-day threshold.",
+			        AvgDelay >= 15, "Elevated delay — implement proactive payment reminders.",
+			        AvgDelay >= 7, "Moderate delay — monitor high-delay customer segments.",
+			        "Low delay — payment timing is within acceptable range."
+			    )
+			RETURN "Average payment delay: " & FORMAT(AvgDelay, "0.0") & " days | Avg EMI: $" & FORMAT(AvgEMI, "#,##0") & ". " & Severity
+		lineageTag: p4ins04aa-1111-2222-3333-000000000004
+
+	measure 'P4 Insight - Defaulter Analysis' =
+			VAR DelayedCust = [Customers With Delays]
+			VAR TotalCust = [Total Customers]
+			VAR DelayPct = DIVIDE(DelayedCust, TotalCust, 0)
+			VAR AvgDebt = [Avg Outstanding Debt]
+			RETURN
+			FORMAT(DelayedCust, "#,##0") & " customers (" & FORMAT(DelayPct, "0.0%") & " of portfolio) show payment delays. Average outstanding debt: $" & FORMAT(AvgDebt, "#,##0") & "."
+		lineageTag: p4ins05aa-1111-2222-3333-000000000005
+
+	measure 'P4 Insight - Collection Action' =
+			VAR OnTime = [On Time Payment %]
+			VAR LatePmt = [Late Payment %]
+			VAR AvgDelay = [Avg Delay in Payment]
+			VAR DelayedCust = [Customers With Delays]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    LatePmt >= 0.50, "⚡ Escalate — Over half the portfolio shows delays. Launch intensive collection campaign and auto-reminders immediately.",
+			    AvgDelay >= 20, "⚠️ Act Now — Average delay exceeds 20 days. Implement structured repayment plans for high-delay segments.",
+			    OnTime >= 0.75, "✅ Sustain — Payment compliance above 75%. Reward on-time payers and maintain current collection strategy.",
+			    "📋 Monitor — Target the " & FORMAT(DelayedCust, "#,##0") & " delayed customers with proactive outreach and payment reminders."
+			)
+		lineageTag: p4ins06aa-1111-2222-3333-000000000006
+
+	measure 'Avg Monthly Balance' = CALCULATE(AVERAGE(fact_customer_credit[Monthly_Balance]))
+		lineageTag: 898f0455-f1ec-4aa2-bba3-f79b6b00a0c5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Financial Health Summary 1' =
+			
+			VAR AvgDebt = [Avg Outstanding Debt]
+			VAR AvgIncome = [Avg Annual Income]
+			VAR DTI = [Debt-to-Income Ratio]
+			VAR AvgUtil = [Avg Credit Utilization %]
+			
+			RETURN
+			"📊 Financial Health Summary"
+			& UNICHAR(10)
+			& UNICHAR(10)
+			& "💰 Average Annual Income : $" & FORMAT(AvgIncome,"#,##0")
+			& UNICHAR(10)
+			& "🏦 Average Outstanding Debt : $" & FORMAT(AvgDebt,"#,##0")
+			& UNICHAR(10)
+			& "⚖️ Debt-to-Income Ratio : " & FORMAT(DTI,"0.0") & "%"
+			& UNICHAR(10)
+			& "📈 Credit Utilization : " & FORMAT(AvgUtil,"0.0") & "%"
+		lineageTag: a51ac2cf-8783-41ef-819a-e41ac55049ed
+
+	measure 'Financial Health Summary 2' =
+			
+			VAR DTI = [Debt-to-Income Ratio]
+			VAR AvgUtil = [Avg Credit Utilization %]
+			VAR AvgBalance = [Avg Monthly Balance]
+			VAR StressedCount = [Financially Stressed Customers]
+			
+			VAR statuse =
+			SWITCH(
+			    TRUE(),
+			    DTI >= 50,
+			        "🔴 Critical - Debt burden is very high.",
+			    AvgUtil >= 60,
+			        "🟡 Warning - Credit utilization is elevated.",
+			    StressedCount >= 500,
+			        "🟠 Caution - Many financially stressed customers.",
+			    "🟢 Healthy - Portfolio remains financially stable."
+			)
+			
+			RETURN
+			"💳 Average Monthly Balance : $" & FORMAT(AvgBalance,"#,##0")
+			& UNICHAR(10)
+			& "🚨 Financially Stressed Customers : " & FORMAT(StressedCount,"#,##0")
+			& UNICHAR(10)
+			& UNICHAR(10)
+			& "📌 Portfolio Assessment"
+			& UNICHAR(10)
+			& statuse
+		lineageTag: c8621468-ecc2-4cc4-a765-39a9d68f785c
+
+	measure 'Debt Coverage Ratio' =
+			VAR AvgEMIVal = [Avg EMI]
+			VAR AvgBalance = [Avg Monthly Balance]
+			RETURN DIVIDE(AvgEMIVal, AvgBalance, 0)
+		formatString: 0.00
+		lineageTag: ent003aa-aaaa-bbbb-cccc-000000000003
+
+	measure 'Credit Risk Label' =
+			VAR HighPct = [High Risk %]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    HighPct >= 0.40, "🔴 HIGH RISK",
+			    HighPct >= 0.20, "🟡 MODERATE",
+			    "🟢 LOW RISK"
+			)
+		lineageTag: ent004aa-aaaa-bbbb-cccc-000000000004
+
+	measure 'Financial Health Index' = ```
+			
+			VAR OnTime   = [On Time Payment %]
+			VAR HighRisk = [High Risk %]
+			VAR UtilPct  = [Avg Credit Utilization %] / 100  -- Converted to decimal (0.0 to 1.0)
+			
+			VAR ScoreRaw = 
+			    (OnTime * 40) + 
+			    ((1 - HighRisk) * 35) + 
+			    ((1 - UtilPct) * 25)
+			
+			RETURN ROUND(ScoreRaw, 1)
+			```
+		formatString: 0.0
+		lineageTag: ent005aa-aaaa-bbbb-cccc-000000000005
+
+	measure 'Financial Health Label' =
+			VAR Score = [Financial Health Index]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    Score >= 70, "🟢 HEALTHY — Portfolio demonstrates strong financial discipline.",
+			    Score >= 50, "🟡 MODERATE — Portfolio health requires attention in key areas.",
+			    "🔴 AT RISK — Immediate intervention required across multiple risk dimensions."
+			)
+		lineageTag: ent006aa-aaaa-bbbb-cccc-000000000006
+
+	measure 'Selected Month' =
+			VAR MonthVal = SELECTEDVALUE(dim_date[Month])
+			RETURN IF(ISBLANK(MonthVal), "All Months", MonthVal)
+		lineageTag: dt001aa-1111-2222-3333-000000000001
+
+	measure 'Selected Occupation' =
+			VAR OccVal = SELECTEDVALUE(dim_occupation[Occupation])
+			RETURN IF(ISBLANK(OccVal), "All Occupations", OccVal)
+		lineageTag: dt002aa-1111-2222-3333-000000000002
+
+	measure 'Selected Credit Score' =
+			VAR ScoreVal = SELECTEDVALUE(dim_credit_score[Credit_Score])
+			RETURN IF(ISBLANK(ScoreVal), "All Scores", ScoreVal)
+		lineageTag: dt003aa-1111-2222-3333-000000000003
+
+	measure 'Selected Credit Mix' =
+			VAR MixVal = SELECTEDVALUE(dim_credit_mix[Credit_Mix])
+			RETURN IF(ISBLANK(MixVal), "All Types", MixVal)
+		lineageTag: dt004aa-1111-2222-3333-000000000004
+
+	measure 'Selected Loan Tier' =
+			VAR TierVal = SELECTEDVALUE(dim_loan[Loan_Tier])
+			RETURN IF(ISBLANK(TierVal), "All Tiers", TierVal)
+		lineageTag: dt005aa-1111-2222-3333-000000000005
+
+	measure 'Active Filters Summary' =
+			VAR M = [Selected Month]
+			VAR O = [Selected Occupation]
+			VAR S = [Selected Credit Score]
+			VAR Filters = ""
+			VAR F1 = IF(M <> "All Months", "Month: " & M, "")
+			VAR F2 = IF(O <> "All Occupations", "Occupation: " & O, "")
+			VAR F3 = IF(S <> "All Scores", "Score: " & S, "")
+			VAR Combined = F1 & IF(LEN(F1) > 0 && LEN(F2) > 0, " · ", "") & F2 & IF(LEN(F2) > 0 && LEN(F3) > 0, " · ", IF(LEN(F1) > 0 && LEN(F3) > 0, " · ", "")) & F3
+			RETURN IF(LEN(Combined) = 0, "No Filters Applied", Combined)
+		lineageTag: dt006aa-1111-2222-3333-000000000006
+
+	measure 'DT - Credit Score Distribution' = "Credit Score Distribution (" & [Selected Occupation] & ")"
+		lineageTag: dt007aa-1111-2222-3333-000000000007
+
+	measure 'DT - Payment Trend' = "Payment Trend Analysis (" & [Selected Credit Score] & ")"
+		lineageTag: dt008aa-1111-2222-3333-000000000008
+
+	measure 'DT - Occupation Analysis' = "Occupation Risk Analysis (" & [Selected Credit Score] & ", " & [Selected Credit Mix] & ")"
+		lineageTag: dt009aa-1111-2222-3333-000000000009
+
+	measure 'DT - Credit Mix Breakdown' = "Credit Mix Breakdown (" & [Selected Credit Score] & ")"
+		lineageTag: dt010aa-1111-2222-3333-000000000010
+
+	measure 'DT - Loan Utilization' = "Loan Tier Utilization (" & [Selected Loan Tier] & ")"
+		lineageTag: dt011aa-1111-2222-3333-000000000011
+
+	measure 'DT - Drillthrough Title' =
+			VAR OccVal = [Selected Occupation]
+			VAR MixVal = [Selected Credit Mix]
+			RETURN
+			IF(OccVal <> "All Occupations",
+			    "Drill-Through: " & OccVal & " — Detailed Analysis",
+			    IF(MixVal <> "All Types",
+			        "Drill-Through: " & MixVal & " Credit Mix — Detailed Analysis",
+			        "Drill-Through: Detail View"
+			    )
+			)
+		lineageTag: dt012aa-1111-2222-3333-000000000012
+
+	measure 'P2 Insight - Portfolio Status' =
+			VAR _HighRiskPct = [High Risk %]
+			VAR _Status = IF(_HighRiskPct > 0.25, "CRITICAL", IF(_HighRiskPct > 0.15, "NEEDS ATTENTION", "HEALTHY"))
+			RETURN
+			_Status & " - High risk customers represent " & FORMAT(_HighRiskPct, "0.0%") & " of the total portfolio."
+		lineageTag: p2ins-aaaa-bbbb-cccc-000000000001
+
+	measure 'P2 Insight - Risk Overview' =
+			VAR _Util = [Avg Credit Utilization %]
+			VAR _UtilLevel = IF(_Util > 0.50, "high", IF(_Util > 0.30, "moderate", "low"))
+			RETURN
+			"Credit utilization is " & _UtilLevel & " at " & FORMAT(_Util, "0.00%") & " with a slight improvement."
+		lineageTag: p2ins-aaaa-bbbb-cccc-000000000002
+
+	measure 'P2 Insight - Financial Overview' =
+			VAR _AvgIncome = AVERAGE(fact_customer_credit[Annual_Income])
+			RETURN
+			"Average annual income is " & FORMAT(_AvgIncome, "$#,##0") & " with stable income distribution."
+		lineageTag: p2ins-aaaa-bbbb-cccc-000000000003
+
+	measure 'P2 Insight - Payment Behaviour' =
+			VAR _OnTime = [On Time Payment %]
+			VAR _Trend = IF(_OnTime > 0.50, "strong", IF(_OnTime > 0.20, "improving", "concerning"))
+			RETURN
+			"On-time payment rate at " & FORMAT(_OnTime, "0.00%") & " shows " & _Trend & " repayment behaviour."
+		lineageTag: p2ins-aaaa-bbbb-cccc-000000000004
+
+	measure 'P2 Insight - Key Insight' =
+			VAR _HighRiskPct = [High Risk %]
+			RETURN
+			IF(
+				_HighRiskPct > 0.25,
+				"Immediate intervention required for high-risk segments to prevent portfolio deterioration.",
+				"Focus on high-risk segments and improve credit discipline for better portfolio health."
+			)
+		lineageTag: p2ins-aaaa-bbbb-cccc-000000000005
+
+	partition _Measure = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

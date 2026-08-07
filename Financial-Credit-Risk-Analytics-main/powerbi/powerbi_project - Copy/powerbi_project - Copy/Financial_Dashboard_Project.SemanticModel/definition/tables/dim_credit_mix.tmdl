@@ -1,0 +1,42 @@
+table dim_credit_mix
+	lineageTag: 0a818380-f203-45b8-beab-5e018474331a
+
+	column credit_mix_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bad2ed52-8cd8-444f-b3eb-932a84864c00
+		summarizeBy: none
+		sourceColumn: credit_mix_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Credit_Mix
+		dataType: string
+		lineageTag: 4e60b6eb-710c-435a-848f-f9e7c5692eb0
+		summarizeBy: none
+		sourceColumn: Credit_Mix
+
+		annotation SummarizationSetBy = Automatic
+
+	column Credit_Mix_Sort
+		dataType: int64
+		formatString: 0
+		lineageTag: cfff9610-bd19-46f0-982d-ea139853fdc6
+		summarizeBy: none
+		sourceColumn: Credit_Mix_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_credit_mix = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    dim_credit_mix_Table = financial_dashboard_Schema{[Name="dim_credit_mix",Kind="Table"]}[Data]
+				in
+				    dim_credit_mix_Table
+
+	annotation PBI_ResultType = Table
+

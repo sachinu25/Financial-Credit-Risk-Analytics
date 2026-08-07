@@ -1,0 +1,40 @@
+table dim_credit_score
+	lineageTag: 7f0b192b-7315-48d7-b305-34af20b0fc8b
+
+	column credit_score_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d4fac574-62b7-4bbc-8447-77f530416e3c
+		summarizeBy: none
+		sourceColumn: credit_score_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Credit_Score
+		dataType: string
+		lineageTag: d815ec62-3d1a-4e09-bd29-ef449c74fd41
+		summarizeBy: none
+		sourceColumn: Credit_Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column Credit_Score_Sort
+		dataType: int64
+		formatString: 0
+		lineageTag: cac918b8-b60d-47f6-aaf3-0c5cf3d04ac0
+		summarizeBy: none
+		sourceColumn: Credit_Score_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_credit_score = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database(),
+				    #"financial-dashboard-500409" = Source{[Name="financial-dashboard-500409"]}[Data],
+				    financial_dashboard_Schema = #"financial-dashboard-500409"{[Name="financial_dashboard",Kind="Schema"]}[Data],
+				    dim_credit_score_Table = financial_dashboard_Schema{[Name="dim_credit_score",Kind="Table"]}[Data]
+				in
+				    dim_credit_score_Table
+
